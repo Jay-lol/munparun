@@ -308,6 +308,16 @@ function paletteOf(pool) {
   }
   return palVal;
 }
+// 공 위 닉네임: 8글자가 넘으면 7글자 + '…'. 글씨 색은 공 색을 흰색 쪽으로 25% 밝혀서 트랙 위에서도 잘 읽히게
+const shortName = s => { const a = Array.from(String(s)); return a.length > 8 ? a.slice(0, 7).join('') + '…' : a.join(''); };
+const lightCache = new Map(), nameShow = new Map();
+function lightOf(hex) {
+  if (!lightCache.has(hex)) {
+    const h = hex.replace('#', '');
+    lightCache.set(hex, '#' + [0, 2, 4].map(j => { const v = parseInt(h.slice(j, j + 2), 16); return Math.round(v + (255 - v) * 0.25).toString(16).padStart(2, '0'); }).join(''));
+  }
+  return lightCache.get(hex);
+}
 // 내 번호 하이라이트 (2026-12-01 jay): 그 번호 사람의 불 전부 (같은 사람을 두 번 넣었으면 두 불 다)
 const myKeyIn = pool => state.myNo >= 1 && state.myNo <= pool.length ? keyOf(pool[state.myNo - 1]) : null;
 // 줄(레인, 폰 4 · PC 5). 앞 불과 너무 붙으면 여유 있는 줄로 부드럽게 비켜 간다. 화면 꾸밈일 뿐 결과·진행률과는 상관없다.
@@ -452,44 +462,82 @@ function draw(r, loc) {
       ctx.beginPath(); ctx.arc(px, py, rr + 10 + pulse * 1.5, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
-    ctx.fillStyle = colors.bg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const label = String(i + 1);
-    // 숫자 크기는 깜빡임(rr)이 아니라 고정 크기(rad) 기준이라 글자가 떨리지 않는다. 두 자리 숫자도 폰 12px 이상
-    ctx.font = `700 ${Math.round(rad * (me ? 1.3 : 1) * (label.length > 2 ? 1 : label.length > 1 ? 1.3 : 1.5))}px 'IBM Plex Sans KR', sans-serif`;
-    ctx.fillText(label, px, py + 0.5);
+    const alpha = ctx.globalAlpha;
     ctx.globalAlpha = 1;
     const icon = deb ? SK[deb.name].icon : self ? SK[self.name].icon : live ? casting(i) : null;
     const pill = live && !done ? pillFor(i) : null;
-    if (icon || pill || me) labels.push({ f, d, rr, icon, pill, me, i });
+    // 공 안 숫자 대신 공 위에 닉네임 (2026-12-02 jay, 시안 B). 글자 자리는 깜빡임(rr)이 아니라 고정 크기(rad) 기준이라 떨리지 않는다
+    labels.push({ px, py, r0: rad * (me ? 1.3 : 1), icon, pill, me, i, a: alpha });
   };
   // 뒤처진 불부터 그려서 앞선 불이 위로. 내 불은 맨 마지막(맨 위)에
   for (let q = order.length - 1; q >= 0; q--) if (!isMine(order[q])) drawOne(order[q]);
   order.filter(isMine).forEach(i => drawOne(i));
-  // 위 레이어(fx): 스킬 아이콘·이름표는 트랙 안쪽 방향에. (1·2·3위 메달은 불 번호와 헷갈려서 뺌, 2026-12-01 jay)
+  // 위 레이어(fx): 닉네임은 공 바로 위, 스킬 아이콘은 공 아래, 스킬 이름표는 닉네임 위. (1·2·3위 메달은 불 번호와 헷갈려서 뺌, 2026-12-01 jay)
   fctx.clearRect(0, 0, G.w, G.h);
-  fctx.textAlign = 'center'; fctx.textBaseline = 'middle';
+  fctx.textAlign = 'center'; fctx.lineJoin = 'round';
+  fctx.textBaseline = 'middle';
   for (const L of labels) if (L.icon) {
-    const [ix, iy] = pointAt(L.f, L.d - L.rr - 7);
+    fctx.globalAlpha = L.a;
     fctx.fillStyle = colors.ink;
-    fctx.font = `${Math.round(Math.max(11, L.rr * 1.4))}px sans-serif`;
-    fctx.fillText(L.icon, ix, iy);
+    fctx.font = `${Math.round(Math.max(11, L.r0 * 1.3))}px sans-serif`;
+    fctx.fillText(L.icon, L.px, L.py + L.r0 + 9);
   }
-  // 이름표: 스킬 이름, 내 불은 '나 · 5위' (스킬을 쓰면 뒤에 붙음). 내 이름표는 맨 위에
-  labels.sort((a, b) => (a.me ? 1 : 0) - (b.me ? 1 : 0));
-  for (const L of labels) if (L.pill || L.me) {
-    const text = L.me ? `나${H ? ` · ${rankPos[L.i] + 1}위` : ` · ${L.i + 1}번`}${L.pill ? `  ${L.pill.text}` : ''}` : L.pill.text;
-    const big = L.me || L.pill.ult;
-    const [cx, cy] = pointAt(L.f, L.d - L.rr - (L.me ? 28 : 24));
-    fctx.font = `700 ${big ? 12 : 11}px 'IBM Plex Sans KR', sans-serif`;
-    const w = fctx.measureText(text).width + 14, h = big ? 21 : 18;
-    const x = Math.max(2, Math.min(G.w - w - 2, cx - w / 2)), y = Math.max(2, Math.min(G.h - h - 2, cy - h / 2));
-    fctx.fillStyle = L.me ? colors.ink : L.pill.ult ? colors.gold : L.pill.kind === 'hit' ? colors.hot : L.pill.kind === 'block' ? colors.ink : colors.accent;
-    fctx.beginPath();
-    if (fctx.roundRect) fctx.roundRect(x, y, w, h, h / 2); else fctx.rect(x, y, w, h);
-    fctx.fill();
-    fctx.fillStyle = colors.bg;
-    fctx.fillText(text, x + w / 2, y + h / 2 + 0.5);
+  // 닉네임: 공 색을 밝힌 글씨 + 어두운 테두리 (바탕 없이 글씨만, 겹쳐도 덜 답답하게). 뒤처진 불부터 그려서 앞선 불 · 내 불 이름이 위로.
+  // 내 불은 흰 글씨로 '닉네임 · 4위' (출발 전엔 '나 · 닉네임')
+  // 이름끼리 겹치면 내 이름 → 스킬 이름표가 뜬 불 → 앞선 불 순으로 자리를 잡고, 자리가 없는 뒤쪽 이름은 부드럽게 숨겼다가 떨어지면 다시 보인다
+  const nameFs = G.w < 600 ? 11 : 12;
+  for (const L of labels) {
+    const nm = shortName(pool[L.i]);
+    L.text = L.me ? (H ? `${nm} · ${rankPos[L.i] + 1}위` : `나 · ${nm}`) : nm;
+    L.fz = L.me ? nameFs + 2 : nameFs;
+    fctx.font = `700 ${L.fz}px 'IBM Plex Sans KR', sans-serif`;
+    const w = fctx.measureText(L.text).width;
+    L.nx = Math.max(w / 2 + 3, Math.min(G.w - w / 2 - 3, L.px));
+    L.ny = Math.max(L.fz + 2, L.py - L.r0 - (L.me ? 15 : 5));
+    L.box = [L.nx - w / 2 - 2, L.ny - L.fz - 1, L.nx + w / 2 + 2, L.ny + 3];
+    if (L.pill) {
+      // 스킬 이름표: 닉네임 바로 위에 잠깐
+      const big = L.pill.ult;
+      fctx.font = `700 ${big ? 12 : 11}px 'IBM Plex Sans KR', sans-serif`;
+      const pw = fctx.measureText(L.pill.text).width + 14, ph = big ? 21 : 18;
+      const x = Math.max(2, Math.min(G.w - pw - 2, L.nx - pw / 2)), y = Math.max(2, L.ny - L.fz - 3 - ph);
+      L.pb = { x, y, w: pw, h: ph, big };
+      L.box = [Math.min(L.box[0], x), y, Math.max(L.box[2], x + pw), L.box[3]];
+    }
   }
+  // 경주 중엔 이미 보이던 이름이 자리를 지켜서(깜빡임 줄이기) 0.3씩 부드럽게, 멈춘 화면은 바로
+  const ease = live && !reduce ? 0.3 : 1, shownNow = L => (nameShow.get(L.i) ?? 0) > 0.5;
+  const rank = L => L.me ? 0 : L.pill ? 1 : shownNow(L) ? 2 : 3, taken = [];
+  const pick = labels.map((L, q) => [rank(L), -q, L]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  for (const L of pick) {
+    const [a0, b0, a1, b1] = L.box;
+    const free = L.me || !taken.some(([c0, d0, c1, d1]) => a0 < c1 && c0 < a1 && b0 < d1 && d0 < b1);
+    if (free && L.a > 0.3) taken.push(L.box);
+    const want = free ? 1 : 0, prev = nameShow.has(L.i) ? nameShow.get(L.i) : want;
+    nameShow.set(L.i, prev + (want - prev) * ease);
+  }
+  // 그리는 순서: 뒤처진 불 → 앞선 불, 내 불은 맨 위
+  fctx.textBaseline = 'alphabetic';
+  for (const L of [...labels.filter(L => !L.me), ...labels.filter(L => L.me)]) {
+    const k = L.a * nameShow.get(L.i);
+    if (k < 0.02) continue;
+    fctx.globalAlpha = k;
+    fctx.font = `700 ${L.fz}px 'IBM Plex Sans KR', sans-serif`;
+    fctx.strokeStyle = colors.bg; fctx.lineWidth = 3.5; fctx.strokeText(L.text, L.nx, L.ny);
+    fctx.fillStyle = L.me ? '#ffffff' : lightOf(pal[L.i]); fctx.fillText(L.text, L.nx, L.ny);
+    if (L.pb) {
+      const { x, y, w, h, big } = L.pb;
+      fctx.fillStyle = L.pill.ult ? colors.gold : L.pill.kind === 'hit' ? colors.hot : L.pill.kind === 'block' ? colors.ink : colors.accent;
+      fctx.beginPath();
+      if (fctx.roundRect) fctx.roundRect(x, y, w, h, h / 2); else fctx.rect(x, y, w, h);
+      fctx.fill();
+      fctx.font = `700 ${big ? 12 : 11}px 'IBM Plex Sans KR', sans-serif`;
+      fctx.fillStyle = colors.bg; fctx.textBaseline = 'middle';
+      fctx.fillText(L.pill.text, x + w / 2, y + h / 2 + 0.5);
+      fctx.textBaseline = 'alphabetic';
+    }
+  }
+  fctx.globalAlpha = 1;
   return { order, rankPos, xs, H, tau, crossed, leader, pal, prevK: racing ? prevWinners(r, loc.h) : 0 };
 }
 
@@ -596,8 +644,8 @@ function board(title, note, rows, lines = null, all = false) {
     li.className = [win ? 'win' : '', me ? 'me' : ''].join(' ').trim();
     const md = document.createElement('span'); md.className = 'md'; md.textContent = rk || `${q + 1}번째`;
     const nm = document.createElement('span'); nm.className = 'nm';
-    // 도깨비불 번호 배지는 닉네임과 따로 (폰에서는 번호는 윗줄, 닉네임은 아랫줄)
-    const badge = document.createElement('span'); badge.className = 'no'; badge.textContent = String(no);
+    // 자기 색 점 (공 위에 닉네임이 떠서 번호는 뺌, 2026-12-02 jay). 폰에서는 점은 윗줄, 닉네임은 아랫줄
+    const badge = document.createElement('span'); badge.className = 'no'; badge.title = `${no}번`;
     if (col) badge.style.background = col;
     nm.textContent = name;
     const pc = document.createElement('span'); pc.className = 'pc'; pc.textContent = right;
@@ -607,7 +655,7 @@ function board(title, note, rows, lines = null, all = false) {
 }
 const idleNote = () => (state.allowDup
   ? `${state.members.length}명 출전 · ${state.drawCount}판, 판마다 1등 당첨`
-  : `${state.members.length}명 출전 · 먼저 들어온 ${state.drawCount}명 당첨`) + ' · 명단 번호 색이 내 불 색이에요';
+  : `${state.members.length}명 출전 · 먼저 들어온 ${state.drawCount}명 당첨`);
 const secs = ms => (Math.max(0, ms) / 1000).toFixed(1);
 
 // 순위판 안 버튼: '자리 섞기'는 출발 전·경주가 끝난 뒤 문파장에게만, '다 보기'는 board() 가 정한다

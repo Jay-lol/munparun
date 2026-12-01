@@ -138,15 +138,15 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 .rank li:nth-child(2) .md { color: var(--silver); }
 .rank li:nth-child(3) .md { color: var(--bronze); }
 .rank .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
-/* 도깨비불 번호 = 경주장의 공과 같은 모양 (자기 색 동그라미 + 어두운 테두리) */
-.rank .no { flex: none; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 3px; border-radius: 999px; box-shadow: 0 0 0 1.5px var(--bg); font-size: 12px; font-weight: 700; color: var(--bg); background: var(--muted); font-variant-numeric: tabular-nums; }
-/* 폰: 가운데 칸이 좁아서(약 170px) 한 칸을 두 줄로. 윗줄 순위 · 번호 · 진행률, 아랫줄 닉네임 전체 (2026-12-01 jay) */
+/* 자기 색 점 = 경주장의 공 색 (공 위에 닉네임이 떠서 번호는 뺌, 2026-12-02 jay) */
+.rank .no { flex: none; align-self: center; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--bg); background: var(--muted); }
+/* 폰: 가운데 칸이 좁아서(약 170px) 한 칸을 두 줄로. 윗줄 순위 · 색 점 · 진행률, 아랫줄 닉네임 전체 (2026-12-01 jay) */
 @media (max-width: 599px) {
   .rank li:nth-child(n+6) { display: none; }
   .rank li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "md no . pc" "nm nm nm nm"; column-gap: 6px; row-gap: 2px; padding: 3px 8px; }
   .rank li.me { display: grid; }
   .rank .md { grid-area: md; min-width: 0; }
-  .rank .no { grid-area: no; min-width: 20px; height: 20px; }
+  .rank .no { grid-area: no; }
   .rank .nm { grid-area: nm; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
   .rank .pc { grid-area: pc; }
   .stage.board-below .rank li { display: flex; padding: 4px 8px; }
@@ -379,7 +379,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 
     <details class="panel fold" id="foldLog">
       <summary><span class="ft">보는 법</span><span class="hint">색 · 출발 · 스킬 설명</span></summary>
-      <p class="legend"><span>🎨 <b>사람마다 자기 색</b> 명단 번호 색 = 경주장의 내 불 색. <b>출발선</b> 뒤에 3줄로 줄을 서서 다 같이 출발하고, 한 바퀴 돌아 같은 선으로 들어와요. 줄 서는 자리는 문파장이 출발 전에 경주장 안 <b>🔀 자리 섞기</b>로 섞을 수 있고, 어디 서든 결과와는 상관없어요 (들어오는 순서는 시작 순간 이미 정해져 있어요). 지금 순위는 가운데 순위판에서 봐요.</span><span>경주마다 문파원마다 <b>스타일 12종</b> 중 하나가 무작위로 정해지고, <b>특별 도술</b>과 <b>신식 궁극기</b>를 써요.</span><span>🔥 <b>가속</b> 폭주 · 신내림 · 용맹의 기운…</span><span>💨 <b>순간이동</b> 일섬 · 일필휘지 · 연속 쇄도…</span><span>⛓️ <b>방해</b> 사슬 묶기 · 천벌 · 얼어붙은 대지…</span><span>🛡️ <b>막기</b> 방패 낙하 · 개전의 가호 · 전투의 함성</span></p>
+      <p class="legend"><span>🎨 <b>사람마다 자기 색</b> 경주장 공 위에 닉네임이 떠요. <b>출발선</b> 뒤에 3줄로 줄을 서서 다 같이 출발하고, 한 바퀴 돌아 같은 선으로 들어와요. 줄 서는 자리는 문파장이 출발 전에 경주장 안 <b>🔀 자리 섞기</b>로 섞을 수 있고, 어디 서든 결과와는 상관없어요 (들어오는 순서는 시작 순간 이미 정해져 있어요). 지금 순위는 가운데 순위판에서 봐요.</span><span>경주마다 문파원마다 <b>스타일 12종</b> 중 하나가 무작위로 정해지고, <b>특별 도술</b>과 <b>신식 궁극기</b>를 써요.</span><span>🔥 <b>가속</b> 폭주 · 신내림 · 용맹의 기운…</span><span>💨 <b>순간이동</b> 일섬 · 일필휘지 · 연속 쇄도…</span><span>⛓️ <b>방해</b> 사슬 묶기 · 천벌 · 얼어붙은 대지…</span><span>🛡️ <b>막기</b> 방패 낙하 · 개전의 가호 · 전투의 함성</span></p>
     </details>
   </div>
 
@@ -390,7 +390,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
         <span class="chips" id="memChips"></span>
         <input id="memInput" class="leader-only" type="text" autocomplete="off" enterkeyhint="done" placeholder="닉네임, 닉네임, …" aria-label="닉네임 입력">
       </div>
-      <p class="hint">이름 앞 숫자가 경주장에서 내 도깨비불 번호예요.</p>
+      <p class="hint">이름 앞 숫자를 '내 번호'에 넣으면 내 불이 크게 보여요.</p>
       <p class="hint leader-only">쉼표(,)를 치면 바로 등록돼요. 여러 명을 한꺼번에 붙여넣어도 돼요.</p>
       <div class="row leader-only">
         <button class="btn btn-sm" id="dupBtn" type="button">중복 지우기</button>
@@ -474,6 +474,6 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
   <ol class="allrank" id="allList"></ol>
 </dialog>
 
-<script type="module" src="app.js?v=20261201f"></script>
+<script type="module" src="app.js?v=20261202a"></script>
 </body>
 </html>
