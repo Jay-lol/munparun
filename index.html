@@ -50,8 +50,10 @@
 /* 휴대폰 브라우저(특히 카톡 인앱)가 글자를 제멋대로 키우지 않게, 가로로 넘치지 않게 (2026-12-01 jay 제보) */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 html, body { overflow-x: clip; }
-html.wait-fonts body { opacity: 0; }
-body { transition: opacity .25s ease; }
+/* 첫 화면: 글꼴이 준비되면 살짝 아래에서 올라오며 스르륵 (2026-12-01 jay) */
+html.wait-fonts body { opacity: 0; transform: translateY(12px); }
+body { transition: opacity .7s ease-out, transform .7s cubic-bezier(.2, .7, .2, 1); }
+@media (prefers-reduced-motion: reduce) { html.wait-fonts body { transform: none; } body { transition: opacity .4s ease; } }
 body {
   background: var(--bg); color: var(--ink); font-family: var(--font-body);
   font-size: 15px; line-height: 1.55;
