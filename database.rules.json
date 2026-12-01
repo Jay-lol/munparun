@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "room": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid === 'hv2X0rGpMNNrhawv2tm5xjBva582'"
+    },
+    "history": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.uid === 'hv2X0rGpMNNrhawv2tm5xjBva582'",
+      ".indexOn": ["at"]
+    },
+    "presence": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.val() === true"
+      }
+    },
+    "reactions": {
+      ".read": "auth != null",
+      ".indexOn": ["t"],
+      "$id": {
+        ".write": "auth != null && (!data.exists() || auth.uid === 'hv2X0rGpMNNrhawv2tm5xjBva582')",
+        ".validate": "newData.hasChildren(['e', 't', 'u']) && newData.child('u').val() === auth.uid && newData.child('t').val() === now && (newData.child('e').val() === '🔥' || newData.child('e').val() === '👏' || newData.child('e').val() === '😱')"
+      }
+    }
+  }
+}
