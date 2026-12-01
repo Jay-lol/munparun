@@ -55,6 +55,13 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 @media (min-width: 920px) { .layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; } }
 /* 경주장은 PC에서도 두 칸을 다 쓴다 (2026-12-01 jay: "맵을 넓히면 안 되나?", 넓을수록 덜 겹침) */
 .layout > .stage { grid-column: 1 / -1; }
+/* 경주장 위 '참여 인원' (펼치면 번호 · 색 · 닉네임, 2026-12-01 jay) */
+.layout > .entrants { grid-column: 1 / -1; padding: 10px 14px; }
+.entrants .ft b { color: var(--gold); font-family: inherit; font-weight: 700; font-size: .95rem; }
+.entrant-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.entrant { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 10px 3px 4px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.entrant.me { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.entrant em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--gold); }
 /* 한 줄 화면(폰·좁은 창): 경주장 → 조작 → 반응 → 당첨 순서 → 문파원 명단 → 접힌 보는 법 → 코드 입장 · 장부 (2026-12-01 jay: 명단을 위로) */
 @media (max-width: 919px) {
   .layout > .col { display: contents; }
@@ -272,6 +279,10 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 
 
 <main class="layout">
+  <details class="panel fold entrants" id="entrants">
+    <summary><span class="ft">참여 인원 <b id="entrantsCount">0명</b></span><span class="hint">눌러서 번호 · 색 보기</span></summary>
+    <div class="entrant-list" id="entrantList"></div>
+  </details>
   <section class="stage" id="stage" aria-label="문파런 경주장">
     <div class="hud" id="hud">
       <div class="hud-row"><span class="l" id="hudL">출발선 대기</span><span class="r" id="hudR"></span></div>
@@ -422,6 +433,6 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
   <ol class="allrank" id="allList"></ol>
 </dialog>
 
-<script type="module" src="app.js?v=20261201c"></script>
+<script type="module" src="app.js?v=20261201d"></script>
 </body>
 </html>

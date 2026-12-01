@@ -156,7 +156,28 @@ function renderSetup() {
   $('setupWarn').hidden = !p || locked;
   $('setupWarn').textContent = p;
   $('startErr').hidden = true;
+  renderEntrants();
   if (!locked) renderLive();
+}
+// 경주장 위 '참여 인원': 경주 중엔 그 판에 나간 명단, 출발 전엔 지금 명단. 번호 배지 색 = 경주장의 불 색
+let entrantsKey = '';
+function renderEntrants() {
+  const r = state.round, pool = r && !state.ready ? r.pool : state.members;
+  const people = new Set(pool.map(keyOf)).size;
+  $('entrantsCount').textContent = people < pool.length ? `${people}명 · 도깨비불 ${pool.length}개` : `${people}명`;
+  const key = pool.join('\n') + '|' + state.myNo;
+  if (key === entrantsKey) return;
+  entrantsKey = key;
+  const pal = paletteOf(pool), mine = state.myNo >= 1 && state.myNo <= pool.length ? keyOf(pool[state.myNo - 1]) : null;
+  if (!pool.length) { const p = document.createElement('p'); p.className = 'empty'; p.textContent = '아직 명단이 없어요.'; $('entrantList').replaceChildren(p); return; }
+  $('entrantList').replaceChildren(...pool.map((m, i) => {
+    const c = document.createElement('span');
+    c.className = 'entrant' + (mine && keyOf(m) === mine ? ' me' : '');
+    const b = document.createElement('span'); b.className = 'no-badge'; b.textContent = String(i + 1); b.style.background = pal[i];
+    c.append(b, m);
+    if (mine && keyOf(m) === mine) { const e = document.createElement('em'); e.textContent = '나'; c.append(e); }
+    return c;
+  }));
 }
 
 /* ---------- 트랙 그리기 ---------- */
@@ -966,6 +987,7 @@ function renderMyNo() {
   const ok = state.myNo >= 1 && state.myNo <= pool.length;
   $('myName').textContent = !state.myNo ? '' : ok ? pool[state.myNo - 1] : '없는 번호';
   $('myName').classList.toggle('bad', !!state.myNo && !ok);
+  renderEntrants();
 }
 $('myNo').addEventListener('input', e => {
   const v = String(e.target.value || '').replace(/[^0-9]/g, '');
