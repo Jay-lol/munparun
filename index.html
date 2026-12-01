@@ -83,7 +83,6 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 .board .bp b { color: var(--ink); }
 .rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 600px) { .rank { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 599px) { .rank li:nth-child(n+6) { display: none; } .rank li.me { display: flex; } .rank li:not(.win) .pc { display: none; } .rank .md { min-width: 2.6em; } }
 .rank li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 8px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; }
 .rank li.win { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface)); box-shadow: 0 0 12px rgb(255 211 110 / .25); }
 /* 순위는 동그라미 없이 글자로만 ('1위', '1번째'). 동그라미는 도깨비불 번호만 쓴다 (2026-12-01 jay: 둘이 너무 똑같아 헷갈림) */
@@ -93,7 +92,17 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 .rank li:nth-child(3) .md { color: var(--bronze); }
 .rank .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 /* 도깨비불 번호 = 경주장의 공과 같은 모양 (자기 색 동그라미 + 어두운 테두리) */
-.rank .nm small { display: inline-grid; place-items: center; vertical-align: middle; min-width: 22px; height: 22px; padding: 0 3px; margin-right: 6px; border-radius: 999px; box-shadow: 0 0 0 1.5px var(--bg); font-size: 12px; font-weight: 700; color: var(--bg); background: var(--muted); font-variant-numeric: tabular-nums; }
+.rank .no { flex: none; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 3px; border-radius: 999px; box-shadow: 0 0 0 1.5px var(--bg); font-size: 12px; font-weight: 700; color: var(--bg); background: var(--muted); font-variant-numeric: tabular-nums; }
+/* 폰: 가운데 칸이 좁아서(약 170px) 한 칸을 두 줄로. 윗줄 순위 · 번호 · 진행률, 아랫줄 닉네임 전체 (2026-12-01 jay) */
+@media (max-width: 599px) {
+  .rank li:nth-child(n+6) { display: none; }
+  .rank li { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "md no . pc" "nm nm nm nm"; column-gap: 6px; row-gap: 2px; padding: 3px 8px; }
+  .rank li.me { display: grid; }
+  .rank .md { grid-area: md; min-width: 0; }
+  .rank .no { grid-area: no; min-width: 20px; height: 20px; }
+  .rank .nm { grid-area: nm; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+  .rank .pc { grid-area: pc; }
+}
 .rank .pc { flex: none; font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 700; }
 .ticker { margin: 0; display: grid; align-content: start; gap: 2px; font-size: 13px; line-height: 1.45; text-align: center; min-height: calc(2 * 1.45em + 2px); }
 @media (max-width: 599px) { .ticker { min-height: 1.45em; } .board.racing .bp { display: none; } }
@@ -407,6 +416,6 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
   <ol class="allrank" id="allList"></ol>
 </dialog>
 
-<script type="module" src="app.js?v=20261201a"></script>
+<script type="module" src="app.js?v=20261201b"></script>
 </body>
 </html>

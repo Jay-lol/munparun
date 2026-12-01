@@ -569,11 +569,12 @@ function board(title, note, rows, lines = null, all = false) {
     li.className = [win ? 'win' : '', me ? 'me' : ''].join(' ').trim();
     const md = document.createElement('span'); md.className = 'md'; md.textContent = rk || `${q + 1}번째`;
     const nm = document.createElement('span'); nm.className = 'nm';
-    const sm = document.createElement('small'); sm.textContent = String(no);
-    if (col) sm.style.background = col;
-    nm.append(sm, document.createTextNode(name));
+    // 도깨비불 번호 배지는 닉네임과 따로 (폰에서는 번호는 윗줄, 닉네임은 아랫줄)
+    const badge = document.createElement('span'); badge.className = 'no'; badge.textContent = String(no);
+    if (col) badge.style.background = col;
+    nm.textContent = name;
     const pc = document.createElement('span'); pc.className = 'pc'; pc.textContent = right;
-    li.append(md, nm, pc);
+    li.append(md, badge, nm, pc);
     return li;
   }));
 }
