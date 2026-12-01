@@ -224,11 +224,17 @@ function sizeCanvas() {
     fx.style.height = h + 'px'; fx.width = cv.width; fx.height = cv.height;
     G = buildGeom(w, h);
     // 순위판 자리 = 트랙 안쪽 마당에서 조금 들어온 곳. 순위판은 이 칸을 넘지 않는다.
-    const inset = 14, b2 = G.band / 2, fl = $('field').style;
-    fl.left = `${G.x0 + b2 + inset}px`; fl.right = 'auto'; fl.bottom = 'auto';
-    fl.top = `calc(var(--hud-h) + ${G.y0 + b2 + inset}px)`;
-    fl.width = `${Math.max(0, G.x1 - G.x0 - G.band - inset * 2)}px`;
-    fl.height = `${Math.max(0, G.y1 - G.y0 - G.band - inset * 2)}px`;
+    // 가운데 칸이 180px보다 좁은 폰에서는 순위판을 경주장 아래로 뺀다 (2026-12-01 jay: "너무 좁으면 그냥 밑으로 빼자")
+    const inset = 14, b2 = G.band / 2, fl = $('field').style, fieldW = G.x1 - G.x0 - G.band - inset * 2;
+    const below = fieldW < 180;
+    $('stage').classList.toggle('board-below', below);
+    if (below) { fl.left = fl.right = fl.top = fl.bottom = fl.width = fl.height = ''; }
+    else {
+      fl.left = `${G.x0 + b2 + inset}px`; fl.right = 'auto'; fl.bottom = 'auto';
+      fl.top = `calc(var(--hud-h) + ${G.y0 + b2 + inset}px)`;
+      fl.width = `${Math.max(0, fieldW)}px`;
+      fl.height = `${Math.max(0, G.y1 - G.y0 - G.band - inset * 2)}px`;
+    }
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
