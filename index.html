@@ -145,6 +145,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 .ph h2 { font-size: 1.2rem; }
 .num { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
 .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.tag:empty { display: none; }
 .hint { margin: 0; font-size: 13px; color: var(--muted); }
 .err { margin: 0; font-size: 14px; color: var(--hot); font-weight: 700; }
 .btn { font: inherit; font-weight: 700; min-height: 44px; padding: 8px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; transition: transform .08s; }
@@ -300,7 +301,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
     </div>
 
     <section class="panel" aria-labelledby="resH">
-      <div class="ph"><h2 id="resH">당첨 순서</h2><span class="tag" id="resTag">예시</span></div>
+      <div class="ph"><h2 id="resH">당첨 순서</h2><span class="tag" id="resTag"></span></div>
       <ol class="results" id="results" aria-live="polite"></ol>
       <div class="row">
         <button class="btn btn-sm" id="copyBtn" type="button">결과 복사</button>
