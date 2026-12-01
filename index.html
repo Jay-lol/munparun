@@ -77,6 +77,10 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 #track { display: block; width: 100%; height: 320px; cursor: pointer; }
 .layer { position: absolute; z-index: 2; }
 .field { left: 0; right: 0; top: var(--hud-h); bottom: 0; display: grid; place-items: center; pointer-events: none; overflow: hidden; }
+/* 아주 좁은 폰: 순위판을 경주장 아래로. 카운트다운 동안 숨겨도 자리는 그대로 두어 화면이 출렁이지 않게 */
+.stage.board-below .field { position: relative; inset: auto; padding: 0 10px 10px; }
+.stage.board-below .field[hidden] { display: grid !important; visibility: hidden; }
+.stage.board-below .board { width: 100%; max-height: none; }
 .board { width: min(100%, 460px); max-height: 100%; overflow: hidden; display: grid; gap: 6px; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--bg) 86%, transparent); border: 1px solid var(--line); box-shadow: 0 10px 30px rgb(0 0 0 / .4); }
 .board .bh { font-family: var(--font-display); color: var(--gold); text-align: center; font-size: clamp(15px, 4vw, 19px); }
 .board .bp { margin: 0; text-align: center; font-size: 13px; color: var(--muted); }
@@ -102,6 +106,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
   .rank .no { grid-area: no; min-width: 20px; height: 20px; }
   .rank .nm { grid-area: nm; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
   .rank .pc { grid-area: pc; }
+  .stage.board-below .rank li { display: flex; padding: 4px 8px; }
+  .stage.board-below .rank .nm { white-space: nowrap; }
 }
 .rank .pc { flex: none; font-variant-numeric: tabular-nums; color: var(--gold); font-weight: 700; }
 .ticker { margin: 0; display: grid; align-content: start; gap: 2px; font-size: 13px; line-height: 1.45; text-align: center; min-height: calc(2 * 1.45em + 2px); }
@@ -416,6 +422,6 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
   <ol class="allrank" id="allList"></ol>
 </dialog>
 
-<script type="module" src="app.js?v=20261201b"></script>
+<script type="module" src="app.js?v=20261201c"></script>
 </body>
 </html>
