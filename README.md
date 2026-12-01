@@ -11,6 +11,7 @@
 - `index.html` 화면 · `app.js` 화면 동작과 Firebase 연결 · `race.js` 경주 엔진 (결과 뽑기 · 곡선 · 스킬 · 연출)
 - 화면은 GitHub Pages, 문파장 조작 전달과 저장은 Firebase Realtime Database (`database.rules.json` 이 보안 규칙 원본, 콘솔에 붙여 넣어 적용)
 - 문파장이 시작하면 보안 난수로 시드를 만들고, 모든 화면이 같은 시드로 같은 경주를 만들어요. 당첨 확률은 모두 같아요.
+- `og.png` 카톡 · 링크 미리보기 그림 (1200×630). 원본은 `design/og.html` — 고치면 크롬 헤드리스로 다시 찍고 `index.html` 의 `og.png?v=` 를 올려요.
 
 ## 테스트
 - 이 맥 (Node 없음): `jsc -m tests/race.test.mjs` (`/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc`)
