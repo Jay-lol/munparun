@@ -3,11 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>문파런</title>
-<meta name="description" content="도깨비의 세계 문파 용맹의 증표 분배를 다 같이 보는 달리기 뽑기">
+<title>구미 문파런</title>
+<meta name="description" content="구미 문파 용맹의 증표 분배 달리기. 문파장이 돌리면 다 같이 같은 경주를 봐요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="구미 문파런">
+<meta property="og:description" content="구미 문파 용맹의 증표 분배 달리기. 문파장이 돌리면 다 같이 같은 경주를 봐요.">
+<meta property="og:url" content="https://jay-lol.github.io/munparun/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" id="gfonts" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<script>
+// 첫 화면에서 기본 글꼴 → 웹 글꼴로 바뀌며 글자가 덜컹이지 않게, 글꼴이 준비될 때까지(최대 1.5초) 화면을 가렸다가 보여 준다 (2026-12-01 jay)
+(function () {
+  var d = document.documentElement, done = false;
+  var show = function () { if (!done) { done = true; d.classList.remove('wait-fonts'); } };
+  d.classList.add('wait-fonts');
+  setTimeout(show, 1500);
+  if (!document.fonts || !document.fonts.load) { show(); return; }
+  var go = function () {
+    Promise.all([
+      document.fonts.load('400 1em "Black Han Sans"', '구미 문파런'),
+      document.fonts.load('400 1em "IBM Plex Sans KR"', '가나다 123'),
+      document.fonts.load('700 1em "IBM Plex Sans KR"', '가나다 123'),
+    ]).then(show, show);
+  };
+  var l = document.getElementById('gfonts');
+  if (l && l.sheet) go(); else if (l) { l.addEventListener('load', go); l.addEventListener('error', show); } else show();
+})();
+</script>
 <style>
 /* Layout: phone-first single column (경주장 → 조작 → 반응 → 당첨 순서 → 명단 → 접힌 보는 법 → 장부); 920px 이상은 2단.
    시안 B '도깨비불': 쪽빛 밤하늘 위 둥근 사각 트랙을 사람마다 색이 다른 번호 도깨비불이 출발선 뒤 줄에서 다 같이 출발해 한 바퀴 돈다. 어두운 한 가지 분위기로 고정한 단일 테마. */
@@ -24,6 +47,11 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+/* 휴대폰 브라우저(특히 카톡 인앱)가 글자를 제멋대로 키우지 않게, 가로로 넘치지 않게 (2026-12-01 jay 제보) */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { overflow-x: clip; }
+html.wait-fonts body { opacity: 0; }
+body { transition: opacity .25s ease; }
 body {
   background: var(--bg); color: var(--ink); font-family: var(--font-body);
   font-size: 15px; line-height: 1.55;
@@ -39,7 +67,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 .band { grid-column: 1 / -1; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), var(--blue), transparent); box-shadow: 0 0 14px var(--glow); }
 .brand h1 { font-size: clamp(34px, 9vw, 50px); line-height: 1; text-shadow: 0 0 18px var(--glow); letter-spacing: .01em; }
 .brand p { margin: 6px 0 0; color: var(--muted); font-size: 14px; letter-spacing: .02em; }
-.meta { display: grid; gap: 6px; justify-items: end; }
+.meta { display: grid; gap: 6px; justify-items: end; min-width: 0; }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .pill[data-state="live"] .dot, .pill[data-state="count"] .dot { background: var(--hot); animation: pulse 1s infinite; }
@@ -162,7 +190,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 .float { position: absolute; bottom: 6px; font-size: 28px; animation: rise 1.8s ease-out forwards; }
 
 /* 공통 부품 */
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 12px; min-width: 0; box-shadow: var(--panel-shadow); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; box-shadow: var(--panel-shadow); }
 .ph { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .ph h2 { font-size: 1.2rem; }
 .num { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14px; }
@@ -185,7 +213,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 .ctl i { font-style: normal; font-size: 18px; line-height: 1.2; }
 .reactbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 /* 내 번호 (2026-12-01 jay: "내 번호 입력하면 하이라이트") */
-.myno { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 8px 4px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; }
+.myno { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; min-width: 0; min-height: 44px; padding: 4px 8px 4px 12px; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; }
 .myno input { width: 58px; min-height: 36px; text-align: center; font: inherit; font-size: 18px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
 .myno input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
 .myno b { max-width: 9em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
@@ -238,7 +266,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 /* 문파원 입장 */
 .lock form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .lock label { font-weight: 700; font-size: 14px; }
-.lock input { flex: 1 1 140px; min-width: 0; min-height: 44px; font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
+.lock input { flex: 1 1 140px; width: 0; min-width: 0; min-height: 44px; font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); }
 
 :root[data-mode="viewer"] .leader-only { display: none !important; }
 :root[data-mode="leader"] .viewer-only { display: none !important; }
@@ -248,7 +276,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 .facts { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
 .facts b { color: var(--gold); font-variant-numeric: tabular-nums; }
 .fair-out { display: grid; gap: 8px; }
-.fair-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 24px; }
+.fair-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 6px 24px; }
 .fair-row { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 4em; gap: 8px; align-items: center; font-size: 13px; }
 .fair-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fair-row .bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
@@ -268,8 +296,8 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 <header class="top">
   <div class="band" aria-hidden="true"></div>
   <div class="brand">
-    <h1>문파런</h1>
-    <p>우리 문파 · 용맹의 증표 분배 달리기</p>
+    <h1>구미 문파런</h1>
+    <p>용맹의 증표 분배 달리기</p>
   </div>
   <div class="meta">
     <span class="pill" id="pill" data-state="idle"><span class="dot"></span><span id="pillText">대기 중</span></span>
@@ -323,7 +351,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
       <button class="btn" type="button" data-react="🔥" aria-label="불타오른다">🔥</button>
       <button class="btn" type="button" data-react="👏" aria-label="박수">👏</button>
       <button class="btn" type="button" data-react="😱" aria-label="깜짝">😱</button>
-      <span class="hint">실제 버전에서는 누른 반응이 모두의 경주장에 떠올라요. 응원은 결과에 영향을 주지 않아요.</span>
+      <span class="hint">누른 반응은 모두의 경주장에 떠올라요. 응원은 결과에 영향을 주지 않아요.</span>
     </div>
 
     <section class="panel" aria-labelledby="resH">
@@ -433,6 +461,6 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
   <ol class="allrank" id="allList"></ol>
 </dialog>
 
-<script type="module" src="app.js?v=20261201d"></script>
+<script type="module" src="app.js?v=20261201e"></script>
 </body>
 </html>
