@@ -1,0 +1,14 @@
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  race:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 경주 엔진 테스트 (공평성 · 같은 시드 = 같은 경주 · 무결성)
+        run: node tests/race.test.mjs

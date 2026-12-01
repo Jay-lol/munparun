@@ -1,0 +1,8 @@
+{
+  "name": "munparun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/race.test.mjs"
+  }
+}
