@@ -265,6 +265,11 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
 .ledger li:last-child { border-bottom: 0; padding-bottom: 0; }
 .ledger .st { font-weight: 700; }
 .ledger .st.ab { color: var(--hot); }
+.ledger li { align-items: center; }
+.ledger .lt { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.ledger .x { flex: none; border: 0; background: none; color: var(--muted); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 18px; line-height: 1; display: grid; place-items: center; }
+.ledger .x:hover:not(:disabled) { background: var(--surface-2); color: var(--hot); }
+.ledger .x:disabled { opacity: .4; cursor: wait; }
 
 /* 문파원 입장 */
 .lock form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -433,7 +438,7 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
     </section>
 
     <section class="panel" aria-labelledby="ledH">
-      <div class="ph"><h2 id="ledH">장부</h2><span class="hint">중단한 경주도 남아요</span></div>
+      <div class="ph"><h2 id="ledH">장부</h2><span class="hint viewer-only">중단한 경주도 남아요</span><button class="btn btn-sm btn-danger leader-only" id="ledClear" type="button">장부 비우기</button></div>
       <ul class="ledger" id="ledger"></ul>
     </section>
   </div>
@@ -464,6 +469,6 @@ h1, h2 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wra
   <ol class="allrank" id="allList"></ol>
 </dialog>
 
-<script type="module" src="app.js?v=20261201e"></script>
+<script type="module" src="app.js?v=20261201f"></script>
 </body>
 </html>

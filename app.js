@@ -729,17 +729,47 @@ function renderLive() {
   $('copyBtn').disabled = !r || !rev || r.status === 'live' || r.status === 'paused';
 }
 
+// 장부: 줄마다 오른쪽 ✕로 그 줄만 지우기, 위의 '장부 비우기'로 전부 지우기 (문파장만, 2026-12-01 jay)
 function renderHistory() {
-  $('ledger').replaceChildren(...state.history.map(h => {
+  if (!state.history.length) {
+    const p = document.createElement('p'); p.className = 'empty'; p.textContent = '아직 기록이 없어요.';
+    $('ledger').replaceChildren(p);
+  } else $('ledger').replaceChildren(...state.history.map(h => {
     const li = document.createElement('li');
+    const t = document.createElement('span'); t.className = 'lt';
     const a = document.createElement('span'); a.textContent = `${h.label} · ${h.total}명 뽑기`;
     const b = document.createElement('span');
     b.className = 'st' + (h.status === 'aborted' ? ' ab' : '');
     b.textContent = h.status === 'aborted' ? `중단됨 (${h.revealed}/${h.total} 들어온 뒤)` : '끝까지 달림';
-    li.append(a, b);
+    t.append(a, b);
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'x leader-only'; x.textContent = '×';
+    x.setAttribute('aria-label', `${h.label} 기록 지우기`);
+    x.addEventListener('click', () => {
+      if (!state.leader || !h.key) return;
+      x.disabled = true;
+      remove(ref(db, `history/${h.key}`)).then(() => toast('그 기록을 지웠어요'), e => { x.disabled = false; fail(e); });
+    });
+    li.append(t, x);
     return li;
   }));
+  $('ledClear').disabled = !state.history.length;
 }
+(() => {
+  const btn = $('ledClear');
+  let timer = null;
+  const reset = () => { clearTimeout(timer); timer = null; btn.textContent = '장부 비우기'; btn.classList.remove('armed'); };
+  btn.addEventListener('click', () => {
+    if (!state.leader) return;
+    if (!timer) {
+      btn.textContent = '한 번 더 누르면 다 지워져요'; btn.classList.add('armed');
+      timer = setTimeout(reset, 3000);
+      return;
+    }
+    reset();
+    remove(ref(db, 'history')).then(() => toast('장부를 비웠어요'), fail);
+  });
+})();
 
 /* ---------- 복사 · 반응 · 알림 ---------- */
 let toastTimer = 0;
@@ -908,8 +938,8 @@ function subscribe() {
   onValue(roundRef(), s => adoptRound(s.val()));
   onValue(query(ref(db, 'history'), orderByChild('at'), limitToLast(20)), s => {
     const list = [];
-    s.forEach(c => { list.push(c.val()); });
-    state.history = list.reverse().map(h => ({ label: h.at ? fmtTime(h.at) : '', total: h.total, revealed: h.revealed, status: h.status }));
+    s.forEach(c => { list.push({ key: c.key, ...c.val() }); });
+    state.history = list.reverse().map(h => ({ key: h.key, label: h.at ? fmtTime(h.at) : '', total: h.total, revealed: h.revealed, status: h.status }));
     renderHistory();
   });
   // 응원은 최근 10분 것부터 받되, 화면에는 5초 안에 보낸 것만 띄운다 (기기 시계가 틀려도 놓치지 않게)
